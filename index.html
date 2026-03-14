@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LexiPro — Inglês Profissional</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #070812;
+  --bg2:       #0c0f1e;
+  --surface:   #0f1326;
+  --surface2:  #151c31;
+  --surface3:  #1b2440;
+  --border:    rgba(255,255,255,0.07);
+  --border-md: rgba(255,255,255,0.13);
+  --border-hi: rgba(255,255,255,0.22);
+  --blue:      #2563eb;
+  --blue-b:    #3b82f6;
+  --blue-dim:  rgba(37,99,235,0.12);
+  --gold:      #e8b84b;
+  --gold-dim:  rgba(232,184,75,0.12);
+  --text:      #eef2ff;
+  --text-md:   #7c8db5;
+  --text-dim:  #3a4a6b;
+  --success:   #10b981;
+  --danger:    #ef4444;
+  --warn:      #f59e0b;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans:  'Outfit', sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── BACKGROUND ─── */
+.bg-layer {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+}
+.orb {
+  position: absolute; border-radius: 50%;
+  filter: blur(100px); opacity: 0.09;
+  animation: drift var(--dur, 22s) ease-in-out infinite var(--delay, 0s);
+}
+.orb-1 { width:700px;height:700px;background:radial-gradient(circle,#2563eb,transparent 70%);top:-250px;left:-200px;--dur:24s; }
+.orb-2 { width:550px;height:550px;background:radial-gradient(circle,#7c3aed,transparent 70%);bottom:-180px;right:-150px;--dur:28s;--delay:-9s; }
+.orb-3 { width:450px;height:450px;background:radial-gradient(circle,#0891b2,transparent 70%);top:45%;left:55%;--dur:20s;--delay:-15s; }
+.orb-4 { width:350px;height:350px;background:radial-gradient(circle,#e8b84b,transparent 70%);top:20%;right:10%;--dur:32s;--delay:-5s;opacity:0.05; }
+
+@keyframes drift {
+  0%,100% { transform:translate(0,0) scale(1); }
+  33%      { transform:translate(50px,-40px) scale(1.08); }
+  66%      { transform:translate(-30px,60px) scale(0.93); }
+}
+
+/* Grain */
+.bg-layer::after {
+  content:''; position:absolute; inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  opacity:0.025;
+}
+
+/* ─── LAYOUT ─── */
+#app { position:relative; z-index:1; min-height:100vh; }
+
+/* ─── HEADER ─── */
+header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.1rem 2rem;
+  border-bottom:1px solid var(--border);
+  background:rgba(7,8,18,0.85);
+  backdrop-filter:blur(24px);
+  position:sticky; top:0; z-index:200;
+}
+
+.logo { display:flex; align-items:center; gap:0.65rem; text-decoration:none; }
+
+.logo-gem {
+  width:34px; height:34px;
+  background:linear-gradient(135deg,var(--blue),#7c3aed 60%,#0891b2);
+  border-radius:9px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.9rem;
+  box-shadow:0 4px 16px rgba(37,99,235,0.35);
+  flex-shrink:0;
+}
+
+.logo-text {
+  font-family:var(--font-serif); font-size:1.45rem; font-weight:600;
+  letter-spacing:0.01em; color:var(--text);
+}
+.logo-text span { color:var(--gold); }
+.logo-sub { font-size:0.62rem; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-dim); margin-top:1px; }
+
+nav { display:flex; gap:2px; }
+.nav-btn {
+  background:none; border:none; color:var(--text-md);
+  font-family:var(--font-sans); font-size:0.83rem; font-weight:500;
+  padding:0.45rem 1rem; border-radius:7px; cursor:pointer; transition:all 0.2s;
+}
+.nav-btn:hover, .nav-btn.active { color:var(--text); background:var(--surface2); }
+
+.hdr-right { display:flex; align-items:center; gap:1.5rem; }
+.hdr-streak { display:flex; align-items:center; gap:0.4rem; font-size:0.82rem; font-weight:600; color:var(--gold); }
+.hdr-count  { font-size:0.78rem; color:var(--text-md); }
+
+/* ─── VIEWS ─── */
+.view { display:none; padding:2rem; max-width:1080px; margin:0 auto; }
+.view.active { display:block; animation:fadeUp 0.35s ease; }
+
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(18px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ─── HOME ─── */
+.hero {
+  text-align:center;
+  padding:3.5rem 0 2.5rem;
+}
+.hero-tag {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  font-size:0.7rem; font-weight:600; letter-spacing:0.14em;
+  text-transform:uppercase; color:var(--gold);
+  background:var(--gold-dim); border:1px solid rgba(232,184,75,0.25);
+  padding:0.3rem 0.9rem; border-radius:20px; margin-bottom:1.2rem;
+}
+.hero h1 {
+  font-family:var(--font-serif); font-size:clamp(2.2rem,4.5vw,3.6rem);
+  font-weight:600; line-height:1.15; margin-bottom:0.8rem;
+  letter-spacing:-0.01em;
+}
+.hero h1 em { font-style:italic; color:var(--gold); }
+.hero p { font-size:0.95rem; color:var(--text-md); max-width:460px; margin:0 auto; line-height:1.7; }
+
+.overview {
+  display:flex; justify-content:center; gap:0; flex-wrap:wrap;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:18px; padding:0; overflow:hidden; margin:2.2rem 0;
+}
+.ov-stat {
+  flex:1; min-width:120px; padding:1.4rem 1.25rem;
+  border-right:1px solid var(--border); text-align:center;
+  transition:background 0.2s;
+}
+.ov-stat:last-child { border-right:none; }
+.ov-stat:hover { background:var(--surface2); }
+.ov-num { font-family:var(--font-serif); font-size:2.1rem; font-weight:600; line-height:1; }
+.ov-label { font-size:0.7rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-md); margin-top:0.3rem; }
+
+.section-label {
+  font-size:0.68rem; font-weight:700; letter-spacing:0.14em;
+  text-transform:uppercase; color:var(--text-dim); margin-bottom:0.85rem;
+}
+
+.cat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:0.9rem; }
+
+.cat-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:18px; padding:1.4rem 1.5rem;
+  cursor:pointer; transition:all 0.3s cubic-bezier(0.4,0,0.2,1);
+  position:relative; overflow:hidden;
+}
+.cat-card::before {
+  content:''; position:absolute; inset:0; opacity:0;
+  background:var(--cc); transition:opacity 0.3s; border-radius:18px;
+}
+.cat-card:hover { transform:translateY(-4px); border-color:var(--cc); box-shadow:0 16px 48px rgba(0,0,0,0.35), 0 0 0 1px var(--cc); }
+.cat-card:hover::before { opacity:0.04; }
+
+.cc-top { display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:0.9rem; }
+.cc-icon {
+  width:46px; height:46px; border-radius:13px; font-size:1.3rem;
+  display:flex; align-items:center; justify-content:center;
+  background:rgba(255,255,255,0.05); border:1px solid var(--border);
+  flex-shrink:0;
+}
+.cc-meta { text-align:right; }
+.cc-count { font-size:0.72rem; color:var(--text-md); margin-bottom:0.2rem; }
+.cc-pct { font-family:var(--font-serif); font-size:1.1rem; font-weight:600; color:var(--cc); }
+
+.cc-name { font-size:1.05rem; font-weight:600; margin-bottom:0.3rem; }
+.cc-desc { font-size:0.79rem; color:var(--text-md); line-height:1.55; }
+
+.cc-bar { height:3px; background:var(--surface3); border-radius:2px; margin-top:1.2rem; overflow:hidden; }
+.cc-bar-fill { height:100%; background:var(--cc); border-radius:2px; transition:width 0.7s ease; }
+
+/* ─── STUDY ─── */
+.study-hdr { display:flex; align-items:center; gap:1rem; margin-bottom:1.75rem; }
+
+.btn-back {
+  display:flex; align-items:center; gap:0.4rem;
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text-md); padding:0.48rem 0.9rem;
+  border-radius:8px; cursor:pointer; font-family:var(--font-sans);
+  font-size:0.82rem; font-weight:500; transition:all 0.2s; white-space:nowrap;
+}
+.btn-back:hover { border-color:var(--border-md); color:var(--text); }
+
+.sh-info { flex:1; }
+.sh-title { font-size:1.05rem; font-weight:600; }
+.sh-sub   { font-size:0.76rem; color:var(--text-md); margin-top:1px; }
+
+.sh-prog  { display:flex; align-items:center; gap:0.7rem; flex-shrink:0; }
+.prog-dots { display:flex; gap:4px; flex-wrap:wrap; max-width:160px; }
+.pdot {
+  width:8px; height:8px; border-radius:50%; background:var(--surface3);
+  transition:all 0.3s; flex-shrink:0;
+}
+.pdot.done    { background:var(--success); }
+.pdot.current { background:var(--blue-b); transform:scale(1.35); }
+.sh-cnt { font-size:0.8rem; color:var(--text-md); white-space:nowrap; }
+
+.mode-tabs { display:flex; gap:0.4rem; margin-bottom:1.75rem; }
+.mode-tab {
+  display:flex; align-items:center; gap:0.5rem;
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text-md); padding:0.5rem 1.2rem;
+  border-radius:9px; cursor:pointer; font-family:var(--font-sans);
+  font-size:0.83rem; font-weight:500; transition:all 0.2s;
+}
+.mode-tab:hover { border-color:var(--border-md); color:var(--text); }
+.mode-tab.active { background:var(--blue); border-color:var(--blue); color:#fff; box-shadow:0 4px 16px rgba(37,99,235,0.3); }
+
+/* ─── FLASHCARD ─── */
+.fc-wrap { perspective:1600px; max-width:700px; margin:0 auto; }
+.flashcard {
+  width:100%; aspect-ratio:16/10;
+  position:relative; transform-style:preserve-3d;
+  transition:transform 0.65s cubic-bezier(0.4,0,0.2,1);
+  cursor:pointer; user-select:none;
+}
+.flashcard.flipped { transform:rotateY(180deg); }
+
+.cf {
+  position:absolute; inset:0;
+  backface-visibility:hidden; -webkit-backface-visibility:hidden;
+  border-radius:24px; padding:2.2rem 2.5rem;
+  display:flex; flex-direction:column;
+}
+
+/* Front */
+.cf-front {
+  background:linear-gradient(145deg, #0e1428 0%, #111830 50%, #0a0e1f 100%);
+  border:1px solid rgba(255,255,255,0.09);
+  box-shadow:0 30px 90px rgba(0,0,0,0.6), 0 0 0 1px rgba(255,255,255,0.04),
+             inset 0 1px 0 rgba(255,255,255,0.06);
+  justify-content:center; align-items:center; text-align:center;
+  gap:0;
+}
+/* Subtle shine on front */
+.cf-front::after {
+  content:''; position:absolute; top:0; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+  border-radius:24px 24px 0 0;
+}
+
+/* Back */
+.cf-back {
+  transform:rotateY(180deg);
+  background:linear-gradient(145deg, #0b1530 0%, #0e1a38 60%, #080e22 100%);
+  border:1px solid rgba(37,99,235,0.25);
+  box-shadow:0 30px 90px rgba(0,0,0,0.6), 0 0 60px rgba(37,99,235,0.08),
+             inset 0 1px 0 rgba(37,99,235,0.1);
+  justify-content:space-between;
+  overflow:hidden;
+}
+
+.cf-badge {
+  position:absolute; top:1.2rem; left:1.4rem;
+  display:flex; align-items:center; gap:0.4rem;
+  font-size:0.67rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--text-md); background:rgba(255,255,255,0.05); border:1px solid var(--border);
+  padding:0.28rem 0.75rem; border-radius:20px;
+}
+
+.cf-flip-hint {
+  position:absolute; bottom:1.2rem; right:1.4rem;
+  font-size:0.68rem; color:var(--text-dim);
+  display:flex; align-items:center; gap:0.35rem;
+  pointer-events:none;
+}
+.cf-flip-hint::before {
+  content:'⌨'; font-size:0.75rem; opacity:0.5;
+}
+
+.cf-term {
+  font-family:var(--font-serif);
+  font-size:clamp(2rem, 5vw, 3.8rem);
+  font-weight:600; letter-spacing:-0.015em;
+  line-height:1; margin-bottom:0.55rem;
+}
+
+.cf-phonetic {
+  font-family:var(--font-serif); font-style:italic;
+  font-size:1.1rem; color:var(--text-md); margin-bottom:1.25rem;
+}
+
+/* ─── SPEAK ZONE ─── */
+.speak-zone {
+  display:flex; align-items:center; gap:0; flex-direction:column;
+  position:relative;
+}
+.speak-row { display:flex; align-items:center; gap:0.55rem; }
+
+.btn-speak {
+  display:flex; align-items:center; gap:0.7rem;
+  background:rgba(37,99,235,0.10);
+  border:1px solid rgba(37,99,235,0.30);
+  color:var(--blue-b); padding:0.52rem 1.4rem 0.52rem 1rem;
+  border-radius:22px; cursor:pointer;
+  font-family:var(--font-sans); font-size:0.82rem; font-weight:600;
+  transition:all 0.22s; letter-spacing:0.02em;
+  position:relative; overflow:hidden;
+}
+.btn-speak::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent,rgba(59,130,246,0.08),transparent);
+  transform:translateX(-100%); transition:transform 0.5s;
+}
+.btn-speak:hover::before { transform:translateX(100%); }
+.btn-speak:hover { background:rgba(37,99,235,0.18); border-color:rgba(59,130,246,0.5); transform:translateY(-1px); box-shadow:0 6px 20px rgba(37,99,235,0.2); }
+.btn-speak:active { transform:scale(0.97); }
+.btn-speak.talking { border-color:rgba(59,130,246,0.7); background:rgba(37,99,235,0.2); }
+
+/* Waveform bars inside speak button */
+.speak-waves { display:flex; align-items:center; gap:2px; height:18px; }
+.speak-waves span {
+  display:block; width:3px; border-radius:3px;
+  background:var(--blue-b); opacity:0.5; height:6px;
+  transform-origin:center; transition:height 0.15s;
+}
+.btn-speak.talking .speak-waves span { opacity:1; animation:wave-bar var(--d,.6s) ease-in-out infinite var(--dl,0s); }
+.speak-waves span:nth-child(1){--d:.5s;--dl:0s}
+.speak-waves span:nth-child(2){--d:.7s;--dl:.1s}
+.speak-waves span:nth-child(3){--d:.45s;--dl:.05s}
+.speak-waves span:nth-child(4){--d:.65s;--dl:.15s}
+.speak-waves span:nth-child(5){--d:.55s;--dl:.08s}
+@keyframes wave-bar { 0%,100%{height:4px} 50%{height:18px} }
+
+/* Voice picker pill */
+.btn-voice-pick {
+  display:flex; align-items:center; gap:0.4rem;
+  background:var(--surface2); border:1px solid var(--border-md);
+  color:var(--text-md); padding:0.42rem 0.8rem;
+  border-radius:20px; cursor:pointer; font-family:var(--font-sans);
+  font-size:0.75rem; font-weight:500; transition:all 0.2s; white-space:nowrap;
+}
+.btn-voice-pick:hover { border-color:var(--border-hi); color:var(--text); background:var(--surface3); }
+.btn-voice-pick svg { opacity:0.5; transition:transform 0.22s; flex-shrink:0; }
+.btn-voice-pick.open svg { transform:rotate(180deg); }
+
+/* Phase strip */
+.phase-strip {
+  display:none; align-items:center; gap:0.45rem;
+  margin-top:0.65rem; font-size:0.69rem;
+}
+.phase-strip.visible { display:flex; }
+.phase-step {
+  padding:0.2rem 0.6rem; border-radius:12px;
+  border:1px solid var(--border); color:var(--text-dim);
+  font-weight:500; transition:all 0.3s; white-space:nowrap;
+}
+.phase-step.active { background:var(--blue-dim); border-color:rgba(59,130,246,0.45); color:var(--blue-b); font-weight:700; }
+.phase-step.done   { color:var(--success); border-color:rgba(16,185,129,0.3); background:rgba(16,185,129,0.06); }
+.phase-sep { color:var(--text-dim); font-size:0.6rem; }
+
+/* ─── VOICE PANEL (floating) ─── */
+.voice-panel {
+  position:absolute; top:calc(100% + 0.9rem); left:50%;
+  transform:translateX(-50%) translateY(-8px);
+  z-index:500; width:360px;
+  background:rgba(10,13,28,0.97);
+  border:1px solid rgba(255,255,255,0.12);
+  border-radius:20px;
+  backdrop-filter:blur(40px) saturate(1.8);
+  box-shadow:0 28px 72px rgba(0,0,0,0.75), 0 0 0 1px rgba(255,255,255,0.03),
+             inset 0 1px 0 rgba(255,255,255,0.06);
+  padding:1.2rem;
+  opacity:0; pointer-events:none;
+  transition:opacity 0.22s, transform 0.22s cubic-bezier(0.4,0,0.2,1);
+}
+.voice-panel.open { opacity:1; pointer-events:all; transform:translateX(-50%) translateY(0); }
+.vp-header {
+  font-size:0.62rem; font-weight:700; letter-spacing:0.14em;
+  text-transform:uppercase; color:var(--text-dim); margin-bottom:0.9rem;
+  padding-bottom:0.75rem; border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between;
+}
+.vp-neural-badge {
+  display:flex; align-items:center; gap:0.3rem;
+  background:linear-gradient(90deg,rgba(37,99,235,0.18),rgba(124,58,237,0.18));
+  border:1px solid rgba(37,99,235,0.28);
+  color:var(--blue-b); font-size:0.59rem; padding:0.15rem 0.6rem;
+  border-radius:10px; font-weight:700; letter-spacing:0.06em;
+}
+.vp-grid { display:grid; grid-template-columns:1fr 1fr; gap:0.5rem; margin-bottom:0.9rem; }
+.voice-card {
+  display:flex; align-items:center; gap:0.6rem;
+  padding:0.7rem 0.8rem; border-radius:12px;
+  border:1px solid var(--border); cursor:pointer;
+  transition:all 0.2s; background:var(--surface2);
+  position:relative; overflow:hidden;
+}
+.voice-card::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg,rgba(37,99,235,0.08),rgba(124,58,237,0.04));
+  opacity:0; transition:opacity 0.2s; border-radius:12px;
+}
+.voice-card:hover { border-color:var(--border-md); transform:translateY(-1px); }
+.voice-card:hover::before { opacity:1; }
+.voice-card.active {
+  border-color:rgba(59,130,246,0.55);
+  background:linear-gradient(135deg,rgba(37,99,235,0.14),rgba(124,58,237,0.07));
+  box-shadow:0 0 0 1px rgba(37,99,235,0.18), 0 4px 18px rgba(37,99,235,0.14);
+}
+.voice-card.active::before { opacity:1; }
+.vc-flag { font-size:1.4rem; flex-shrink:0; line-height:1; }
+.vc-info { flex:1; min-width:0; }
+.vc-name { font-size:0.84rem; font-weight:700; line-height:1.15; }
+.vc-meta { font-size:0.66rem; color:var(--text-md); margin-top:0.18rem; display:flex; align-items:center; gap:0.35rem; }
+.vc-dot  { width:5px; height:5px; border-radius:50%; flex-shrink:0; }
+.vc-dot.m{ background:#60a5fa; }
+.vc-dot.f{ background:#f472b6; }
+.vc-check { font-size:0.8rem; flex-shrink:0; color:var(--blue-b); opacity:0; transition:opacity 0.2s; }
+.voice-card.active .vc-check { opacity:1; }
+
+.vp-divider { height:1px; background:var(--border); margin-bottom:0.9rem; }
+.vp-seq-lbl {
+  font-size:0.62rem; font-weight:700; letter-spacing:0.13em;
+  text-transform:uppercase; color:var(--text-dim); margin-bottom:0.6rem;
+}
+.vp-seq-steps { display:flex; gap:0.45rem; }
+.vp-step {
+  flex:1; background:var(--surface3); border:1px solid var(--border);
+  border-radius:10px; padding:0.55rem 0.4rem; text-align:center;
+}
+.vp-step-num { font-family:var(--font-serif); font-size:1.05rem; font-weight:700; color:var(--blue-b); line-height:1; }
+.vp-step-txt { color:var(--text-md); margin-top:0.18rem; font-size:0.63rem; line-height:1.35; }
+
+/* Back content */
+.back-top { flex:1; overflow:hidden; }
+.bk-label { font-size:0.65rem; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--text-dim); margin-bottom:0.2rem; }
+.bk-pt { font-family:var(--font-serif); font-size:1.55rem; font-weight:500; margin-bottom:1.1rem; color:var(--gold); }
+.bk-def { font-size:0.84rem; color:var(--text-md); line-height:1.65; margin-bottom:0.85rem; }
+.bk-ex {
+  font-size:0.84rem; color:var(--text); line-height:1.6;
+  font-style:italic; border-left:2px solid var(--blue);
+  padding-left:0.8rem; margin-bottom:0;
+}
+.bk-tip {
+  font-size:0.77rem; color:var(--text-md); line-height:1.55;
+  background:var(--gold-dim); border:1px solid rgba(232,184,75,0.18);
+  border-radius:9px; padding:0.6rem 0.8rem;
+  margin-top:0.85rem;
+}
+.bk-tip::before { content:'💡 '; }
+
+/* Confidence */
+.conf-row {
+  display:flex; gap:0.7rem; margin-top:1.4rem;
+  max-width:700px; margin-left:auto; margin-right:auto;
+}
+.btn-conf {
+  flex:1; border-radius:12px; border:1px solid;
+  padding:0.7rem 0.5rem; cursor:pointer; font-family:var(--font-sans);
+  display:flex; flex-direction:column; align-items:center; gap:0.2rem;
+  transition:all 0.2s;
+}
+.btn-conf:hover { transform:translateY(-2px); }
+.btn-conf-h { background:rgba(239,68,68,0.08);  border-color:rgba(239,68,68,0.28); color:#ef4444; }
+.btn-conf-m { background:rgba(245,158,11,0.08); border-color:rgba(245,158,11,0.28); color:#f59e0b; }
+.btn-conf-e { background:rgba(16,185,129,0.08); border-color:rgba(16,185,129,0.28); color:#10b981; }
+.btn-conf-h:hover { background:rgba(239,68,68,0.16); }
+.btn-conf-m:hover { background:rgba(245,158,11,0.16); }
+.btn-conf-e:hover { background:rgba(16,185,129,0.16); }
+.conf-icon  { font-size:1.25rem; }
+.conf-lbl   { font-size:0.78rem; font-weight:600; }
+.conf-sub   { font-size:0.65rem; opacity:0.65; }
+
+/* Nav row */
+.nav-row { display:flex; align-items:center; justify-content:center; gap:0.9rem; margin-top:1.2rem; }
+.btn-nav {
+  width:42px; height:42px; border-radius:50%;
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text-md); font-size:1rem;
+  display:flex; align-items:center; justify-content:center;
+  cursor:pointer; transition:all 0.2s; flex-shrink:0;
+}
+.btn-nav:hover { border-color:var(--border-md); color:var(--text); }
+.btn-flip {
+  display:flex; align-items:center; gap:0.5rem;
+  background:linear-gradient(135deg,var(--blue),#7c3aed);
+  border:none; color:#fff; padding:0.6rem 2rem; border-radius:20px;
+  cursor:pointer; font-family:var(--font-sans); font-size:0.83rem;
+  font-weight:600; transition:all 0.22s; letter-spacing:0.01em;
+}
+.btn-flip:hover { transform:translateY(-1px); box-shadow:0 8px 28px rgba(37,99,235,0.45); }
+
+/* ─── QUIZ ─── */
+.quiz-wrap { max-width:700px; margin:0 auto; }
+.quiz-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:22px; padding:2.2rem 2.5rem;
+}
+.q-label { font-size:0.67rem; font-weight:700; letter-spacing:0.13em; text-transform:uppercase; color:var(--text-dim); margin-bottom:0.9rem; }
+.q-prompt {
+  font-family:var(--font-serif); font-size:1.65rem; font-weight:500;
+  line-height:1.4; margin-bottom:0.7rem;
+}
+.q-ctx { font-size:0.84rem; color:var(--text-md); font-style:italic; border-left:2px solid var(--border-md); padding-left:0.75rem; margin-bottom:1.75rem; line-height:1.6; }
+.q-opts { display:grid; grid-template-columns:1fr 1fr; gap:0.7rem; }
+.q-opt {
+  background:var(--surface2); border:1px solid var(--border);
+  border-radius:11px; padding:0.9rem 1.1rem;
+  cursor:pointer; text-align:left; font-family:var(--font-sans);
+  display:flex; align-items:center; gap:0.75rem;
+  transition:all 0.2s;
+}
+.q-opt:hover:not(:disabled) { border-color:var(--blue-b); background:var(--blue-dim); }
+.q-opt.correct { border-color:var(--success)!important; background:rgba(16,185,129,0.1)!important; color:var(--success); }
+.q-opt.wrong   { border-color:var(--danger)!important;  background:rgba(239,68,68,0.1)!important;   color:var(--danger); }
+.opt-letter {
+  width:28px; height:28px; border-radius:7px;
+  background:var(--surface3); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.76rem; font-weight:600; flex-shrink:0;
+}
+.opt-term { font-family:var(--font-serif); font-size:1.15rem; font-weight:500; }
+.quiz-score-bar { display:flex; align-items:center; justify-content:center; margin-top:1rem; gap:0.5rem; font-size:0.82rem; color:var(--text-md); }
+
+/* ─── STATS ─── */
+.stats-hdr { margin-bottom:2rem; }
+.stats-hdr h2 { font-family:var(--font-serif); font-size:2rem; font-weight:600; margin-bottom:0.4rem; }
+.stats-hdr p { font-size:0.88rem; color:var(--text-md); }
+
+.stat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:0.9rem; margin-bottom:1.5rem; }
+.stat-box { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1.4rem; }
+.stat-box.blue { border-color:rgba(37,99,235,0.3); }
+.stat-box.gold { border-color:rgba(232,184,75,0.3); }
+.stat-box.green{ border-color:rgba(16,185,129,0.3); }
+.stat-box .sn  { font-family:var(--font-serif); font-size:2.4rem; font-weight:600; line-height:1; margin-bottom:0.3rem; }
+.stat-box.blue .sn  { color:var(--blue-b); }
+.stat-box.gold .sn  { color:var(--gold); }
+.stat-box.green .sn { color:var(--success); }
+.stat-box .sl  { font-size:0.72rem; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-md); }
+
+.mastery-panel { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:1.5rem; }
+.mastery-panel h3 { font-size:0.9rem; font-weight:600; margin-bottom:1.4rem; }
+.m-row { display:flex; align-items:center; gap:1rem; margin-bottom:0.9rem; }
+.m-cat { width:150px; font-size:0.8rem; color:var(--text-md); flex-shrink:0; display:flex; align-items:center; gap:0.4rem; }
+.m-bar-bg { flex:1; height:7px; background:var(--surface3); border-radius:4px; overflow:hidden; }
+.m-bar    { height:100%; border-radius:4px; transition:width 0.8s cubic-bezier(0.4,0,0.2,1); }
+.m-pct    { width:34px; text-align:right; font-size:0.78rem; font-weight:600; }
+
+/* ─── TOAST ─── */
+.toast {
+  position:fixed; bottom:2rem; left:50%; z-index:999;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--surface3); border:1px solid var(--border-md);
+  border-radius:12px; padding:0.7rem 1.5rem;
+  font-size:0.85rem; font-weight:500;
+  transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);
+  pointer-events:none; white-space:nowrap;
+}
+.toast.on   { transform:translateX(-50%) translateY(0); }
+.toast.ok   { border-color:rgba(16,185,129,0.5); color:var(--success); }
+.toast.err  { border-color:rgba(239,68,68,0.5);  color:var(--danger); }
+
+/* ─── KEYBOARD SHORTCUT HINT ─── */
+.kb-hints {
+  display:flex; justify-content:center; gap:1.5rem;
+  margin-top:0.75rem; font-size:0.7rem; color:var(--text-dim);
+}
+.kb { display:flex; align-items:center; gap:0.3rem; }
+kbd {
+  background:var(--surface2); border:1px solid var(--border-md);
+  border-radius:4px; padding:0.15rem 0.4rem; font-family:var(--font-sans);
+  font-size:0.65rem; color:var(--text-md);
+}
+
+/* ─── RESPONSIVE ─── */
+@media(max-width:680px){
+  .view { padding:1rem; }
+  header { padding:0.9rem 1rem; }
+  .cat-grid { grid-template-columns:1fr; }
+  .q-opts  { grid-template-columns:1fr; }
+  .cf-term { font-size:2rem; }
+  .flashcard { aspect-ratio:4/3; }
+  .overview { flex-direction:column; }
+  .ov-stat { border-right:none; border-bottom:1px solid var(--border); }
+  .ov-stat:last-child { border-bottom:none; }
+  .conf-row { gap:0.4rem; }
+  .hdr-count { display:none; }
+  .logo-sub { display:none; }
+  .kb-hints { display:none; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+</div>
+
+<div id="app">
+
+  <!-- ══════════ HEADER ══════════ -->
+  <header>
+    <div class="logo" onclick="showView('home')" style="cursor:pointer">
+      <div class="logo-gem">✦</div>
+      <div>
+        <div class="logo-text">Lexi<span>Pro</span></div>
+        <div class="logo-sub">Professional English</div>
+      </div>
+    </div>
+    <nav>
+      <button class="nav-btn active" onclick="showView('home')">Início</button>
+      <button class="nav-btn" onclick="showView('stats')">Progresso</button>
+    </nav>
+    <div class="hdr-right">
+      <div class="hdr-streak" id="hdr-streak">🔥 0</div>
+      <div class="hdr-count" id="hdr-count">0 dominadas</div>
+    </div>
+  </header>
+
+  <!-- ══════════ HOME ══════════ -->
+  <div class="view active" id="view-home">
+    <div class="hero">
+      <div class="hero-tag">✦ Inglês para Consultoria &amp; Engenharia</div>
+      <h1>Domine o inglês<br><em>executivo</em></h1>
+      <p>Vocabulário preciso para ambientes de alta performance — engenharia, gestão de projetos e estratégia corporativa.</p>
+    </div>
+
+    <div class="overview">
+      <div class="ov-stat"><div class="ov-num" id="ov-studied">0</div><div class="ov-label">Cards estudados</div></div>
+      <div class="ov-stat"><div class="ov-num" id="ov-mastered">0</div><div class="ov-label">Dominados</div></div>
+      <div class="ov-stat"><div class="ov-num" id="ov-streak">0</div><div class="ov-label">Dias seguidos</div></div>
+      <div class="ov-stat"><div class="ov-num" id="ov-acc">—</div><div class="ov-label">Precisão quiz</div></div>
+    </div>
+
+    <div class="section-label">Categorias de vocabulário</div>
+    <div class="cat-grid" id="cat-grid"></div>
+  </div>
+
+  <!-- ══════════ STUDY ══════════ -->
+  <div class="view" id="view-study">
+    <div class="study-hdr">
+      <button class="btn-back" onclick="goHome()">← Voltar</button>
+      <div class="sh-info">
+        <div class="sh-title" id="sh-title">—</div>
+        <div class="sh-sub"  id="sh-sub">Modo estudo</div>
+      </div>
+      <div class="sh-prog">
+        <div class="prog-dots" id="prog-dots"></div>
+        <div class="sh-cnt" id="sh-cnt">1/12</div>
+      </div>
+    </div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" id="tab-study" onclick="setMode('study')">📖 Estudo</button>
+      <button class="mode-tab" id="tab-quiz"  onclick="setMode('quiz')">⚡ Quiz</button>
+    </div>
+
+    <!-- Study mode -->
+    <div id="pane-study">
+      <div class="fc-wrap" onclick="flipCard()">
+        <div class="flashcard" id="flashcard">
+
+          <div class="cf cf-front">
+            <div class="cf-badge" id="fc-badge">—</div>
+            <div class="cf-term"     id="fc-term">—</div>
+            <div class="cf-phonetic" id="fc-phon">—</div>
+            <div class="speak-zone" id="speak-zone">
+              <div class="speak-row">
+                <button class="btn-speak" id="btn-speak" onclick="pronounce(event)">
+                  <span class="speak-waves"><span></span><span></span><span></span><span></span><span></span></span>
+                  <span id="speak-label">Pronunciar</span>
+                </button>
+                <button class="btn-voice-pick" id="btn-voice-pick" onclick="toggleVoicePanel(event)">
+                  <span id="vp-flag">🇺🇸</span>
+                  <span id="vp-name">Matthew</span>
+                  <svg width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+              <div class="phase-strip" id="phase-strip">
+                <div class="phase-step" id="ph1">① Pronúncia</div>
+                <div class="phase-sep">›</div>
+                <div class="phase-step" id="ph2">② Soletrar</div>
+                <div class="phase-sep">›</div>
+                <div class="phase-step" id="ph3">③ Devagar</div>
+              </div>
+              <div class="voice-panel" id="voice-panel">
+                <div class="vp-header">
+                  <span>Selecionar voz</span>
+                  <span class="vp-neural-badge">✦ Amazon Polly Neural</span>
+                </div>
+                <div class="vp-grid" id="vp-grid"></div>
+                <div class="vp-divider"></div>
+                <div class="vp-seq-lbl">Sequência de aprendizado</div>
+                <div class="vp-seq-steps">
+                  <div class="vp-step"><div class="vp-step-num">①</div><div class="vp-step-txt">Pronúncia natural</div></div>
+                  <div class="vp-step"><div class="vp-step-num">②</div><div class="vp-step-txt">Soletração letra a letra</div></div>
+                  <div class="vp-step"><div class="vp-step-num">③</div><div class="vp-step-txt">Repetição devagar</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="cf-flip-hint">espaço / clique para virar</div>
+          </div>
+
+          <div class="cf cf-back">
+            <div class="back-top">
+              <div class="bk-label">Tradução</div>
+              <div class="bk-pt"  id="bk-pt">—</div>
+              <div class="bk-label">Definição</div>
+              <div class="bk-def" id="bk-def">—</div>
+              <div class="bk-label">Exemplo em contexto</div>
+              <div class="bk-ex"  id="bk-ex">—</div>
+              <div class="bk-tip" id="bk-tip"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="conf-row" id="conf-row" style="display:none">
+        <button class="btn-conf btn-conf-h" onclick="rate('hard')">
+          <span class="conf-icon">😰</span>
+          <span class="conf-lbl">Difícil</span>
+          <span class="conf-sub">ver em breve</span>
+        </button>
+        <button class="btn-conf btn-conf-m" onclick="rate('medium')">
+          <span class="conf-icon">🤔</span>
+          <span class="conf-lbl">Médio</span>
+          <span class="conf-sub">ver amanhã</span>
+        </button>
+        <button class="btn-conf btn-conf-e" onclick="rate('easy')">
+          <span class="conf-icon">✅</span>
+          <span class="conf-lbl">Fácil</span>
+          <span class="conf-sub">dominado!</span>
+        </button>
+      </div>
+
+      <div class="nav-row">
+        <button class="btn-nav" onclick="prevCard()" title="Anterior (←)">←</button>
+        <button class="btn-flip" onclick="flipCard()">↕ Virar card</button>
+        <button class="btn-nav" onclick="nextCard()" title="Próximo (→)">→</button>
+      </div>
+
+      <div class="kb-hints">
+        <div class="kb"><kbd>←</kbd><kbd>→</kbd> navegar</div>
+        <div class="kb"><kbd>Space</kbd> virar</div>
+        <div class="kb"><kbd>P</kbd> pronúncia</div>
+        <div class="kb"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> avaliar</div>
+      </div>
+    </div>
+
+    <!-- Quiz mode -->
+    <div id="pane-quiz" style="display:none">
+      <div class="quiz-wrap">
+        <div class="quiz-card">
+          <div class="q-label">Qual é o termo em inglês?</div>
+          <div class="q-prompt" id="q-prompt">—</div>
+          <div class="q-ctx"    id="q-ctx">—</div>
+          <div class="q-opts"   id="q-opts"></div>
+        </div>
+        <div class="quiz-score-bar">
+          <span id="q-score">0 corretas de 0</span>
+        </div>
+        <div class="nav-row" style="margin-top:1rem">
+          <button class="btn-nav" onclick="prevCard()">←</button>
+          <button class="btn-nav" onclick="nextCard()">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════ STATS ══════════ -->
+  <div class="view" id="view-stats">
+    <div class="stats-hdr">
+      <h2>Seu progresso</h2>
+      <p>Evolução rumo à fluência executiva em inglês.</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-box blue"><div class="sn" id="st-studied">0</div><div class="sl">Cards revisados</div></div>
+      <div class="stat-box gold"><div class="sn" id="st-mastered">0</div><div class="sl">Palavras dominadas</div></div>
+      <div class="stat-box green"><div class="sn" id="st-acc">—</div><div class="sl">Acertos no quiz</div></div>
+      <div class="stat-box"><div class="sn" id="st-streak">0</div><div class="sl">Dias consecutivos</div></div>
+    </div>
+    <div class="mastery-panel">
+      <h3>Domínio por categoria</h3>
+      <div id="mastery-rows"></div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+//  DATA  —  72 cards profissionais
+// ═══════════════════════════════════════════
+const CATS = {
+  engineering: {
+    lbl:'Engineering', pt:'Engenharia', icon:'⚙️', color:'#3b82f6',
+    desc:'Termos técnicos de engenharia, processos e sistemas.',
+    cards:[
+      { id:'e01', term:'feasibility study', ph:'/fiːzəˈbɪlɪti ˈstʌdi/', pt:'estudo de viabilidade',
+        def:'An analysis to determine whether a project is technically, operationally, and financially practical before committing resources.',
+        ex:'The feasibility study confirmed the bridge design was structurally sound and within budget constraints.',
+        tip:'Sempre aparece no início de um projeto. McKinsey frequentemente conduz feasibility studies para grandes clientes antes de qualquer proposta.' },
+      { id:'e02', term:'scope creep', ph:'/skəʊp kriːp/', pt:'expansão do escopo',
+        def:'The uncontrolled expansion of a project\'s scope without corresponding adjustments to time, cost, or resources.',
+        ex:'Scope creep turned a three-month software rollout into an eighteen-month ordeal.',
+        tip:'Um dos maiores inimigos do PM. Combatido com formal change requests e change control boards.' },
+      { id:'e03', term:'technical debt', ph:'/ˈteknɪkəl det/', pt:'dívida técnica',
+        def:'The implied cost of future rework caused by choosing a quick short-term solution over a better long-term approach.',
+        ex:'Years of technical debt made the legacy system nearly impossible to scale without a full rewrite.',
+        tip:'Analogia financeira muito usada em tech strategy. Acumula juros — quanto mais espera, mais caro fica resolver.' },
+      { id:'e04', term:'bottleneck', ph:'/ˈbɒtlnek/', pt:'gargalo',
+        def:'A point of congestion in a system that limits overall throughput and prevents the system from reaching its full potential.',
+        ex:'The manual approval bottleneck was delaying every downstream engineering task by at least two days.',
+        tip:'Termo universal — supply chain, software, processos. Theory of Constraints (TOC) de Goldratt é o framework clássico.' },
+      { id:'e05', term:'proof of concept', ph:'/pruːf əv ˈkɒnsept/', pt:'prova de conceito',
+        def:'A demonstration that a proposed idea or design is feasible and can be realized before full-scale investment.',
+        ex:'We built a proof of concept in four weeks to validate the ML pipeline before committing the full $2M budget.',
+        tip:'Abreviado como POC. Frequente em pitches de inovação e digital transformation. Reduz risk antes de go-to-market.' },
+      { id:'e06', term:'scalability', ph:'/ˌskeɪləˈbɪlɪti/', pt:'escalabilidade',
+        def:'The capacity of a system, process, or business to handle growing amounts of work by adding resources proportionally.',
+        ex:'The architecture was designed for scalability to support 10x user growth within two years without redesign.',
+        tip:'Fundamental em tech mas também usado figurativamente: "Is this business model scalable?" — pergunta central em consulting.' },
+      { id:'e07', term:'throughput', ph:'/ˈθruːpʊt/', pt:'vazão / rendimento',
+        def:'The amount of work completed or data processed in a given unit of time; a measure of system efficiency.',
+        ex:'Optimizing the assembly line sequence increased daily throughput by 40% without any additional headcount.',
+        tip:'Usado em manufacturing e software engineering. Ligado ao conceito de capacity. Throughput ≠ output bruto.' },
+      { id:'e08', term:'compliance', ph:'/kəmˈplaɪəns/', pt:'conformidade regulatória',
+        def:'Adherence to applicable laws, regulations, standards, or specifications relevant to the project or industry.',
+        ex:'The infrastructure rollout was delayed three months to meet ISO 27001 compliance requirements before go-live.',
+        tip:'Crítico em projetos na área financeira, saúde e energia. Non-compliance = serious legal and reputational liability.' },
+      { id:'e09', term:'root cause analysis', ph:'/ruːt kɔːz əˈnælɪsɪs/', pt:'análise de causa raiz',
+        def:'A systematic process to identify the fundamental source of a failure, rather than treating only its visible symptoms.',
+        ex:'The root cause analysis revealed the outage stemmed from an undocumented third-party dependency, not the code itself.',
+        tip:'Abreviado RCA. Ferramentas clássicas: 5 Whys, Fishbone (Ishikawa). Core em Six Sigma, Lean e incident management.' },
+      { id:'e10', term:'benchmark', ph:'/ˈbentʃmɑːk/', pt:'referência / parâmetro de desempenho',
+        def:'A standard or point of reference against which the performance, quality, or capabilities of something are measured.',
+        ex:'Our platform\'s latency benchmarks exceeded industry standards across all test scenarios in the third-party audit.',
+        tip:'Usado como noun e verb. "Let\'s benchmark our cost structure against competitors" — pedido frequente em consulting.' },
+      { id:'e11', term:'integration testing', ph:'/ˌɪntɪˈɡreɪʃən ˈtestɪŋ/', pt:'teste de integração',
+        def:'Testing where individual software modules are combined and tested as a group to expose interface defects.',
+        ex:'Integration testing uncovered a critical data pipeline failure between two vendor APIs two weeks before launch.',
+        tip:'Distinct from unit testing (componente isolado) e UAT (user acceptance). Orden: unit → integration → system → UAT.' },
+      { id:'e12', term:'dependency', ph:'/dɪˈpendənsi/', pt:'dependência',
+        def:'A relationship in which one task, component, or system requires another to be completed or functioning before it can proceed.',
+        ex:'Task 7 had an undisclosed dependency on the vendor\'s API that blocked the entire sprint for five days.',
+        tip:'Crítico no critical path analysis. Em networks: Finish-to-Start (FS), Start-to-Start (SS), Finish-to-Finish (FF).' },
+    ]
+  },
+
+  pmgmt: {
+    lbl:'Project Management', pt:'Gestão de Projetos', icon:'📊', color:'#8b5cf6',
+    desc:'PMBOK, Agile, PMI e comunicação com stakeholders.',
+    cards:[
+      { id:'p01', term:'work breakdown structure', ph:'/wɜːk ˈbreɪkdaʊn ˈstrʌktʃə/', pt:'estrutura analítica do projeto (EAP)',
+        def:'A hierarchical decomposition of the total project work scope into manageable work packages.',
+        ex:'The WBS was instrumental in identifying 23 work packages that had been entirely overlooked in initial planning.',
+        tip:'Abreviado WBS. Pilar do PMBOK. Regra 100%: o WBS deve capturar 100% do trabalho — nem mais, nem menos.' },
+      { id:'p02', term:'critical path', ph:'/ˈkrɪtɪkəl pɑːθ/', pt:'caminho crítico',
+        def:'The longest sequence of dependent tasks in a project that determines the minimum time needed for completion.',
+        ex:'Any delay on the critical path would push the product launch beyond the Q3 board-mandated deadline.',
+        tip:'Método CPM (Critical Path Method). Zero float no critical path. Qualquer atraso = atraso no projeto inteiro.' },
+      { id:'p03', term:'earned value', ph:'/ɜːnd ˈvæljuː/', pt:'valor agregado',
+        def:'A project performance metric comparing planned work against actual progress and costs at a given point in time.',
+        ex:'Earned value analysis revealed the project was 15% behind schedule with only 60% of budget remaining.',
+        tip:'EVM: SPI = Schedule Performance Index. CPI = Cost Performance Index. CPI < 1 = acima do orçamento. Core no PMI/PMP.' },
+      { id:'p04', term:'deliverable', ph:'/dɪˈlɪvərəbəl/', pt:'entregável',
+        def:'A tangible or intangible output that must be produced to complete a project or phase, defined in scope.',
+        ex:'The final deliverable was a fully documented API with integration guides tailored for three enterprise client systems.',
+        tip:'Deliverable ≠ milestone. Deliverable = O QUÊ é entregue (produto). Milestone = QUANDO um evento-chave ocorre.' },
+      { id:'p05', term:'risk register', ph:'/rɪsk ˈredʒɪstə/', pt:'registro de riscos',
+        def:'A document capturing identified risks with their probability, impact, owners, and response strategies.',
+        ex:'The risk register flagged single-supplier dependency as high-probability, high-impact, triggering a dual-source strategy.',
+        tip:'Ferramenta viva — atualizada em cada ciclo. Includes: probability × impact matrix, risk owner, response plan, residual risk.' },
+      { id:'p06', term:'stakeholder', ph:'/ˈsteɪkhəʊldə/', pt:'parte interessada',
+        def:'Any individual, group, or organization that may affect, be affected by, or perceive itself affected by a project decision.',
+        ex:'Identifying all stakeholders in week one prevented a major political misalignment during implementation.',
+        tip:'Stakeholder ≠ shareholder. Stakeholder management é uma das competências mais valorizadas em McKinsey engagements.' },
+      { id:'p07', term:'change management', ph:'/tʃeɪndʒ ˈmænɪdʒmənt/', pt:'gestão de mudanças',
+        def:'A systematic approach to transitioning people and organizations from a current state to a desired future state.',
+        ex:'Without a robust change management strategy, the ERP rollout met fierce frontline resistance that derailed the timeline.',
+        tip:'McKinsey usa o OHI (Organizational Health Index). Kotter 8 Steps e ADKAR são frameworks de mercado. Tema quente em consulting.' },
+      { id:'p08', term:'sprint', ph:'/sprɪnt/', pt:'sprint',
+        def:'A fixed time-box in Scrum (typically 1–4 weeks) during which a specific, committed set of work is completed.',
+        ex:'Each two-week sprint concluded with a working-software demo that kept client expectations consistently aligned.',
+        tip:'Key artifacts: Sprint Goal, Sprint Backlog, Increment. Key events: Planning, Daily Scrum, Review, Retrospective.' },
+      { id:'p09', term:'RACI matrix', ph:'/ˈreɪsi ˈmeɪtrɪks/', pt:'matriz RACI',
+        def:'A responsibility assignment chart mapping tasks to roles: Responsible, Accountable, Consulted, Informed.',
+        ex:'The RACI matrix eliminated confusion about who had final sign-off authority on critical design decisions.',
+        tip:'R = faz o trabalho. A = dono único do resultado. C = consultado antes. I = informado depois. Um A por tarefa — regra de ouro.' },
+      { id:'p10', term:'milestone', ph:'/ˈmaɪlstəʊn/', pt:'marco do projeto',
+        def:'A significant, zero-duration event in a project timeline marking the completion of a major phase or decision point.',
+        ex:'The board required monthly milestone updates to validate continued investment in the transformation program.',
+        tip:'Zero duration — é um ponto no tempo, não um período. Em Gantt charts: representado por diamante (◆). Muito usado em gate reviews.' },
+      { id:'p11', term:'baseline', ph:'/ˈbeɪslaɪn/', pt:'linha de base',
+        def:'The approved plan against which project performance is measured, capturing scope, schedule, and cost commitments.',
+        ex:'After the client added new features, we formally re-baselined the project to reflect the expanded scope.',
+        tip:'PMBOK: scope + schedule + cost baseline = Performance Measurement Baseline (PMB). Changes requerem formal approval.' },
+      { id:'p12', term:'lessons learned', ph:'/ˈlesənz lɜːnd/', pt:'lições aprendidas',
+        def:'Documented knowledge from a project capturing successes, failures, and recommendations to improve future performance.',
+        ex:'The lessons learned session after the failed launch became a mandatory reference document for all subsequent deployments.',
+        tip:'Obrigatório no closing process group (PMBOK). Alimenta o organizational process assets (OPA). Consultorias usam para build IP.' },
+    ]
+  },
+
+  finance: {
+    lbl:'Finance', pt:'Financeiro', icon:'💹', color:'#10b981',
+    desc:'KPIs financeiros, análise de investimentos e linguagem de P&L.',
+    cards:[
+      { id:'f01', term:'EBITDA', ph:'/iːˈbɪtdə/', pt:'LAJIDA (Lucro antes de juros, impostos, depreciação e amortização)',
+        def:'Earnings Before Interest, Taxes, Depreciation and Amortization — a proxy for operational cash profitability.',
+        ex:'The acquisition target had a robust EBITDA margin of 28%, making it attractive despite its elevated debt levels.',
+        tip:'Pronuncia: "ee-BIT-dah". EBITDA margin = EBITDA ÷ Revenue. McKinsey usa como proxy de geração de caixa operacional.' },
+      { id:'f02', term:'NPV', ph:'/ˌen piː ˈviː/', pt:'VPL — Valor Presente Líquido',
+        def:'Net Present Value: the difference between the present value of cash inflows and outflows over a project\'s life.',
+        ex:'The NPV analysis confirmed the $40M investment would yield a positive return of $18M over a five-year horizon.',
+        tip:'NPV > 0 = cria valor. Fórmula: Σ(CFₜ/(1+r)ᵗ) − C₀. Taxa de desconto usada: WACC da empresa ou custo de capital do projeto.' },
+      { id:'f03', term:'burn rate', ph:'/bɜːn reɪt/', pt:'taxa de consumo de caixa',
+        def:'The rate at which an organization consumes available cash, typically expressed as a monthly figure.',
+        ex:'With a $500K monthly burn rate and $2M in reserves, the startup had a four-month runway before needing new funding.',
+        tip:'Burn rate → runway = caixa disponível ÷ burn rate. Crítico em startups e projetos com capital limitado.' },
+      { id:'f04', term:'ROI', ph:'/ˌɑːr əʊ ˈaɪ/', pt:'retorno sobre investimento',
+        def:'Return on Investment: a ratio evaluating the efficiency of an investment relative to its cost.',
+        ex:'The digital transformation delivered an ROI of 340% over three years, far exceeding the initial 150% target.',
+        tip:'Fórmula: (Ganho − Custo) ÷ Custo. Sempre em percentual. Simples mas poderoso em executive presentations e business cases.' },
+      { id:'f05', term:'CAPEX', ph:'/ˈkæpeks/', pt:'despesas de capital',
+        def:'Capital Expenditures: funds used to acquire, upgrade, or maintain long-term physical or intangible assets.',
+        ex:'The factory expansion required $12M in CAPEX, subject to board approval at the next quarterly investment committee.',
+        tip:'CAPEX → ativo no balanço, depreciado ao longo do tempo. OPEX → despesa no P&L corrente. Distinção fundamental.' },
+      { id:'f06', term:'OPEX', ph:'/ˈɒpeks/', pt:'despesas operacionais',
+        def:'Operating Expenditures: the ongoing costs required to run a business or project on a day-to-day basis.',
+        ex:'Migrating to cloud infrastructure shifted substantial CAPEX to predictable OPEX, improving cash flow visibility significantly.',
+        tip:'Cloud migration é o exemplo clássico de CAPEX→OPEX shift. OPEX aparece no P&L como despesa do período corrente.' },
+      { id:'f07', term:'cash flow', ph:'/kæʃ fləʊ/', pt:'fluxo de caixa',
+        def:'The net movement of cash and cash equivalents into and out of a business over a specific period.',
+        ex:'Despite strong revenues, poor cash flow management led the profitable firm to miss two consecutive payroll cycles.',
+        tip:'Revenue ≠ Cash Flow. Empresas lucrativas podem ir à falência por caixa insuficiente. Working capital management é crítico.' },
+      { id:'f08', term:'cost-benefit analysis', ph:'/kɒst ˈbenɪfɪt əˈnælɪsɪs/', pt:'análise de custo-benefício',
+        def:'A systematic comparison of all costs and expected benefits of an option to determine whether it is worthwhile.',
+        ex:'The cost-benefit analysis justified the $2M system upgrade by projecting $7M in annual savings over four years.',
+        tip:'Ferramenta decisiva em business cases. Inclui tangible e intangible benefits. Sensitivity analysis complementa a análise.' },
+      { id:'f09', term:'budget variance', ph:'/ˈbʌdʒɪt ˈveəriəns/', pt:'variação orçamentária',
+        def:'The difference between budgeted and actual amounts, indicating over- or underspending relative to the plan.',
+        ex:'A 12% unfavorable budget variance in Q3 triggered an urgent review of procurement and headcount practices.',
+        tip:'Favorable = abaixo do orçado (bom). Unfavorable/Adverse = acima do orçado. Distinção importante em management reporting.' },
+      { id:'f10', term:'amortization', ph:'/əˌmɔːtɪˈzeɪʃən/', pt:'amortização',
+        def:'The gradual reduction of an intangible asset\'s carrying value or debt balance over time through scheduled charges.',
+        ex:'The $6M software license was amortized over five years, smoothing the cost impact across each operating period.',
+        tip:'Amortization = intangíveis (patentes, software, goodwill). Depreciation = ativos tangíveis (equipamentos, edifícios). Confusão comum.' },
+      { id:'f11', term:'leverage', ph:'/ˈliːvərɪdʒ/', pt:'alavancagem financeira',
+        def:'The use of debt or borrowed capital to amplify potential investment returns, also magnifying potential losses.',
+        ex:'The PE firm leveraged the acquisition at 5x EBITDA, expecting operational improvements to service the substantial debt load.',
+        tip:'Financial leverage = dívida/equity. Operating leverage = custos fixos vs variáveis. Ambos amplificam resultados — positivos e negativos.' },
+      { id:'f12', term:'forecast', ph:'/ˈfɔːkɑːst/', pt:'previsão financeira',
+        def:'A dynamic projection of future financial performance based on current data, trends, and updated assumptions.',
+        ex:'The revised Q3 forecast showed a 15% revenue shortfall, immediately prompting targeted cost mitigation measures.',
+        tip:'Budget (plano fixo, anual) ≠ Forecast (projeção dinâmica, revisada). Rolling forecast = best practice em FP&A moderno.' },
+    ]
+  },
+
+  corporate: {
+    lbl:'Corporate English', pt:'Inglês Corporativo', icon:'🏢', color:'#f59e0b',
+    desc:'Expressões do dia a dia de grandes corporações e consultorias.',
+    cards:[
+      { id:'c01', term:'leverage (verb)', ph:'/ˈliːvərɪdʒ/', pt:'alavancar / aproveitar ao máximo',
+        def:'To use something strategically to achieve maximum advantage from existing resources, relationships, or capabilities.',
+        ex:'"We need to leverage our existing client relationships to accelerate market entry into the Brazilian Northeast."',
+        tip:'Top 5 verbs in consulting. "Leverage capabilities", "leverage synergies", "leverage data". Aprenda a usá-lo naturalmente em pitch.' },
+      { id:'c02', term:'alignment', ph:'/əˈlaɪnmənt/', pt:'alinhamento',
+        def:'The state of agreement, coordination, and shared direction among stakeholders toward common strategic objectives.',
+        ex:'"Before we proceed, we need full alignment across the leadership team on the go-forward strategy and priorities."',
+        tip:'Mais estratégico que "agreement". "Get alignment" = processo ativo. "Alignment achieved" = resultado. Crítico em client engagements.' },
+      { id:'c03', term:'bandwidth', ph:'/ˈbændwɪdθ/', pt:'disponibilidade / capacidade de trabalho',
+        def:'Informal: the available time, energy, or capacity a person or team has to take on additional responsibilities.',
+        ex:'"I don\'t have the bandwidth to lead the Asian market expansion this quarter given current project commitments."',
+        tip:'Metáfora de telecom usada figurativamente. Muito comum em consulting e tech. Informal mas profissional e aceito em C-suite.' },
+      { id:'c04', term:'deep dive', ph:'/diːp daɪv/', pt:'análise aprofundada',
+        def:'A thorough, detailed examination of a specific topic, data set, or problem area going beyond surface-level insights.',
+        ex:'"Let\'s schedule a deep dive into the supply chain data before we finalize the client presentation deck."',
+        tip:'Muito usado na McKinsey. Implica ir além da análise de primeiro nível — busca insights não óbvios e root causes.' },
+      { id:'c05', term:'circle back', ph:'/ˈsɜːkəl bæk/', pt:'retornar ao assunto / acompanhar depois',
+        def:'To return to a topic or person at a later time, typically after gathering more information or completing other tasks.',
+        ex:'"I don\'t have the numbers right now — let me circle back with you by end of day with the full breakdown."',
+        tip:'Equivale a "follow up" com nuance de revisitar algo pendente. Extremamente comum em reuniões corporativas e calls.' },
+      { id:'c06', term:'action items', ph:'/ˈækʃən ˈaɪtəmz/', pt:'pontos de ação / próximos passos',
+        def:'Specific tasks assigned to named individuals as concrete outcomes of a meeting, with clear owners and deadlines.',
+        ex:'"Let\'s close with action items: Sarah owns the client deck, James drives vendor outreach — both due by Friday EOD."',
+        tip:'Essencial em meeting facilitation. Bom PM/consultor sempre fecha reuniões com action items: owner + deadline + expected output.' },
+      { id:'c07', term:'value proposition', ph:'/ˈvæljuː ˌprɒpəˈzɪʃən/', pt:'proposta de valor',
+        def:'A concise statement of the unique benefits and differentiated value a solution delivers to its intended audience.',
+        ex:'"Our value proposition centers on speed-to-market combined with a 40% cost reduction versus the incumbent solution."',
+        tip:'Fundamental em strategy consulting. Deve responder: "Why us? Why now? For whom? At what cost?" — clareza é tudo.' },
+      { id:'c08', term:'low-hanging fruit', ph:'/ləʊ ˈhæŋɪŋ fruːt/', pt:'ganhos rápidos / oportunidades fáceis',
+        def:'Easily achievable improvements or opportunities that require minimal effort relative to the value they deliver.',
+        ex:'"Before tackling the full restructuring, let\'s identify the low-hanging fruit — quick wins to build momentum and credibility."',
+        tip:'Quick win = similar, mas low-hanging fruit enfatiza a facilidade. Cuidado: overuse pode soar clichê em audiences sofisticadas.' },
+      { id:'c09', term:'pain points', ph:'/peɪn pɔɪnts/', pt:'pontos de dor / problemas críticos',
+        def:'Specific, recurring problems or frustrations experienced by clients or customers that a solution aims to address.',
+        ex:'"Our discovery interviews revealed that compliance reporting is the client\'s primary pain point, consuming 30% of analyst time."',
+        tip:'Central em problem-solving, product development e sales. Identificar pain points precede qualquer solution design. Key in consulting scoping.' },
+      { id:'c10', term:'best practice', ph:'/best ˈpræktɪs/', pt:'melhor prática',
+        def:'A method or approach that has consistently produced superior results and is widely recognized as the standard to follow.',
+        ex:'"Industry best practices suggest a structured 30/60/90-day integration roadmap for acquisitions at this scale."',
+        tip:'Plural: "best practices". Consultores usam para validar recommendations com credibility. Peer benchmarking = finding best practices.' },
+      { id:'c11', term:'go-to-market', ph:'/ɡəʊ tə ˈmɑːkɪt/', pt:'estratégia de entrada no mercado',
+        def:'A strategic plan specifying how an organization will deliver its product to target customers and achieve competitive position.',
+        ex:'"Our go-to-market strategy prioritizes enterprise accounts in three LATAM metros before considering broader regional expansion."',
+        tip:'GTM para abreviar. Inclui: target segment, channels, pricing, messaging, sales motion. Frequente em strategy and commercial due diligence decks.' },
+      { id:'c12', term:'buy-in', ph:'/baɪ ɪn/', pt:'adesão / comprometimento das partes',
+        def:'The active support, agreement, and commitment obtained from key stakeholders for a plan or change initiative.',
+        ex:'"Securing executive buy-in early eliminated the political obstacles that had derailed last year\'s transformation initiative."',
+        tip:'"Get buy-in" = processo de convencer. "Secure buy-in" = obter comprometimento formal. Sem buy-in, execution falha — tema central em org change.' },
+    ]
+  },
+
+  planning: {
+    lbl:'Planning & Schedule', pt:'Planejamento', icon:'🗓️', color:'#ec4899',
+    desc:'Cronogramas, OKRs, KPIs e ferramentas de planejamento estratégico.',
+    cards:[
+      { id:'pl01', term:'roadmap', ph:'/ˈrəʊdmæp/', pt:'mapa de rota / plano estratégico',
+        def:'A high-level visual plan outlining strategic goals, key milestones, and the timeline for achieving them.',
+        ex:'"Our 18-month product roadmap aligns engineering capacity with commercial priorities across three distinct verticals."',
+        tip:'Strategic roadmap (macro) vs product roadmap (features/releases). Ferramenta de comunicação interna e com executive stakeholders.' },
+      { id:'pl02', term:'OKRs', ph:'/ˌəʊ keɪ ˈɑːrz/', pt:'Objetivos e Resultados-Chave',
+        def:'Objectives and Key Results: a framework pairing qualitative aspirational goals with quantifiable, measurable outcomes.',
+        ex:'"Q2 OKR — Objective: achieve LATAM market leadership; KRs: 3 enterprise contracts signed, NPS up 40%, churn below 5%."',
+        tip:'Google, McKinsey, Intel usam. O = aspiracional e qualitativo. KR = mensurável e verificável. Score 0.7 = success. KR ≠ KPI.' },
+      { id:'pl03', term:'KPIs', ph:'/ˌkeɪ piː ˈaɪz/', pt:'indicadores-chave de desempenho',
+        def:'Key Performance Indicators: quantifiable metrics that evaluate progress toward strategic or operational objectives.',
+        ex:'"Our top KPIs — revenue per employee, NPS, and time-to-market — are reviewed at every monthly business review."',
+        tip:'Leading KPIs (preditivos: ex. pipeline coverage) vs lagging KPIs (históricos: ex. revenue). Dashboard saudável tem ambos.' },
+      { id:'pl04', term:'capacity planning', ph:'/kəˈpæsɪti ˈplænɪŋ/', pt:'planejamento de capacidade',
+        def:'The process of determining required production or team capacity to meet projected demand within time and budget constraints.',
+        ex:'"Capacity planning revealed we were 30% understaffed for the digital transformation workstream starting in Q3."',
+        tip:'Recursos = pessoas, orçamento, equipamentos, tempo. Erros em capacity planning são a causa #1 de missed deadlines em transformações.' },
+      { id:'pl05', term:'resource allocation', ph:'/rɪˈzɔːs ˌæləˈkeɪʃən/', pt:'alocação de recursos',
+        def:'The process of identifying and assigning available assets to maximize the probability of project success.',
+        ex:'"Suboptimal resource allocation was the primary driver of the six-month schedule overrun on the ERP implementation."',
+        tip:'Linked diretamente a capacity planning. Um dos top PM responsibilities. Includes: leveling, re-allocation, escalation decisions.' },
+      { id:'pl06', term:'contingency plan', ph:'/kənˈtɪndʒənsi plæn/', pt:'plano de contingência',
+        def:'A pre-defined backup strategy activated when a risk materializes, enabling a structured response rather than reactive improvisation.',
+        ex:'"Our contingency plan for the factory shutdown involved activating a secondary supplier contract within 72 hours."',
+        tip:'Contingency = reação ao risco quando ocorre. Mitigation = reduz probabilidade. Contingency reserve ≠ management reserve (PMBOK).' },
+      { id:'pl07', term:'Gantt chart', ph:'/ɡænt tʃɑːt/', pt:'gráfico de Gantt / cronograma de barras',
+        def:'A bar chart illustrating a project schedule with tasks, durations, dependencies, and progress visualized over time.',
+        ex:'"The Gantt chart made it immediately visible that three critical tasks were scheduled in parallel with insufficient resources."',
+        tip:'Named after Henry Gantt (1910s). MS Project, Smartsheet, Monday usam. Essencial para comunicar cronograma com non-technical stakeholders.' },
+      { id:'pl08', term:'trade-off analysis', ph:'/treɪd ɒf əˈnælɪsɪs/', pt:'análise de trade-off',
+        def:'The evaluation of competing options by weighing costs, benefits, and risks against each other and strategic priorities.',
+        ex:'"The trade-off analysis between speed and quality led the team to recommend a phased launch over a full-scale release."',
+        tip:'Central em strategic decision-making. McKinsey usa muito em cases: "What are we giving up, and is that acceptable?"' },
+      { id:'pl09', term:'prioritization', ph:'/praɪˌɒrɪtaɪˈzeɪʃən/', pt:'priorização',
+        def:'The process of ranking competing tasks, projects, or goals by value and urgency to direct effort most effectively.',
+        ex:'"Without clear prioritization criteria, the team spread effort across 12 initiatives and completed none satisfactorily."',
+        tip:'Frameworks: MoSCoW, Eisenhower Matrix, ICE Score, RICE. Em consulting: always link prioritization to strategic value and feasibility.' },
+      { id:'pl10', term:'workstream', ph:'/ˈwɜːkstriːm/', pt:'frente de trabalho',
+        def:'A distinct, semi-independent area of work within a larger project, typically managed by a dedicated sub-team.',
+        ex:'"The transformation was structured into four workstreams: people, process, technology, and governance — each with a named lead."',
+        tip:'Muito comum na McKinsey. Engagements são organizados em workstreams com leads específicos. Sinônimo de "track" ou "pillar".' },
+      { id:'pl11', term:'sprint planning', ph:'/sprɪnt ˈplænɪŋ/', pt:'planejamento do sprint',
+        def:'A Scrum ceremony where the team defines the sprint goal and commits to the specific backlog items to complete.',
+        ex:'"Sprint planning took longer than expected because acceptance criteria were undefined for three high-priority user stories."',
+        tip:'Sprint Planning → Sprint Execution → Review → Retrospective. Regra: 2h de planning por semana de sprint.' },
+      { id:'pl12', term:'dependencies mapping', ph:'/dɪˈpendənsiz ˈmæpɪŋ/', pt:'mapeamento de dependências',
+        def:'The systematic identification and documentation of relationships between project tasks, teams, or workstreams.',
+        ex:'"Rigorous dependencies mapping early in the program prevented three potential critical path collisions across workstreams."',
+        tip:'Network diagram (PERT/CPM) é o resultado. Types: FS, SS, FF, SF. Cross-workstream dependencies são as mais arriscadas em large programs.' },
+    ]
+  },
+
+  portfolio: {
+    lbl:'Portfolio & Strategy', pt:'Portfólio & Estratégia', icon:'🎯', color:'#14b8a6',
+    desc:'Gestão de portfólio, frameworks estratégicos e executive presentations.',
+    cards:[
+      { id:'pt01', term:'strategic alignment', ph:'/strəˈtiːdʒɪk əˈlaɪnmənt/', pt:'alinhamento estratégico',
+        def:'The degree to which a portfolio of initiatives, resources, and capabilities points toward overarching organizational goals.',
+        ex:'"Only 40% of active projects demonstrated clear strategic alignment, justifying an urgent portfolio rationalization exercise."',
+        tip:'Fundamento de portfolio management. Project selection deve ser filtrado por strategic fit. PMI-PfMP e MoP frameworks enfatizam isso.' },
+      { id:'pt02', term:'portfolio rationalization', ph:'/pɔːtˈfəʊliəʊ ˌræʃənəlaɪˈzeɪʃən/', pt:'racionalização de portfólio',
+        def:'The systematic review and optimization of a project or investment portfolio, eliminating low-value or misaligned initiatives.',
+        ex:'"Portfolio rationalization reduced our active project count from 47 to 18, tripling average project completion rates."',
+        tip:'Identificar "zombie projects" — consomem recursos sem retorno. Muito impactante em consulting. Ligado a portfolio governance.' },
+      { id:'pt03', term:'value creation', ph:'/ˈvæljuː kriˈeɪʃən/', pt:'criação de valor',
+        def:'The generation of measurable improvements in financial performance, competitive position, or organizational capability.',
+        ex:'"The consulting team\'s value creation plan identified $120M in EBITDA improvement across three operational levers."',
+        tip:'A linguagem central da McKinsey. Value creation levers: revenue growth, margin improvement, capital efficiency. Always quantify.' },
+      { id:'pt04', term:'business case', ph:'/ˈbɪznɪs keɪs/', pt:'caso de negócio',
+        def:'A structured justification for a proposed investment, analyzing costs, benefits, risks, and strategic fit for decision-makers.',
+        ex:'"A compelling business case with NPV and risk scenarios accelerated board approval for the $30M infrastructure investment."',
+        tip:'Components: executive summary, problem statement, options, recommendation, financial model, risk assessment. Must have NPV/ROI.' },
+      { id:'pt05', term:'executive summary', ph:'/ɪɡˈzekjʊtɪv ˈsʌməri/', pt:'sumário executivo',
+        def:'A concise overview of a longer document giving decision-makers the key findings and recommendation without reading in full.',
+        ex:'"The executive summary alone closed the deal — the data story was compelling in under two pages."',
+        tip:'Write it last, present it first. McKinsey\'s Pyramid Principle: conclusion first, evidence second. SCQA framework (Situation, Complication, Question, Answer).' },
+      { id:'pt06', term:'due diligence', ph:'/djuː ˈdɪlɪdʒəns/', pt:'diligência devida',
+        def:'A comprehensive investigation conducted before a major transaction or decision to verify facts and identify material risks.',
+        ex:'"Due diligence uncovered $8M in undisclosed liabilities that fundamentally restructured the acquisition\'s final valuation."',
+        tip:'M&A context primarily, but also used in consulting for rigorous research validation. "We did thorough due diligence on this recommendation."' },
+      { id:'pt07', term:'go/no-go decision', ph:'/ɡəʊ nəʊ ɡəʊ dɪˈsɪʒən/', pt:'decisão de prosseguir ou não',
+        def:'A formal checkpoint where leadership decides whether to proceed with or halt an initiative based on defined criteria.',
+        ex:'"The go/no-go decision at Phase 2 gate was contingent on achieving minimum pilot metrics within the 90-day window."',
+        tip:'Linked to stage-gate process. Clear go/no-go criteria defined upfront reduce emotional decision-making at critical junctures.' },
+      { id:'pt08', term:'quick wins', ph:'/kwɪk wɪnz/', pt:'vitórias rápidas / ganhos imediatos',
+        def:'Early, visible improvements achieved at the start of an initiative to demonstrate value, build credibility, and sustain momentum.',
+        ex:'"We engineered three quick wins in the first 30 days to maintain executive confidence during the slow restructuring phase."',
+        tip:'Psicologia: quick wins build credibility and reduce resistance. Critical in change management. Often the most important first deliverable.' },
+      { id:'pt09', term:'benchmark analysis', ph:'/ˈbentʃmɑːk əˈnælɪsɪs/', pt:'análise comparativa / benchmarking',
+        def:'A structured comparison of an organization\'s performance against industry peers or best-in-class competitors.',
+        ex:'"Benchmark analysis revealed our SG&A ratio was 8 points above industry median — a clear cost reduction opportunity."',
+        tip:'External (vs. peers) vs internal (vs. own history). McKinsey: "Based on our benchmarks across 200 companies globally..." — usage típico.' },
+      { id:'pt10', term:'risk-adjusted return', ph:'/rɪsk əˈdʒʌstɪd rɪˈtɜːn/', pt:'retorno ajustado ao risco',
+        def:'An investment performance measure that accounts for the level of risk taken to achieve a given return, enabling fair comparison.',
+        ex:'"On a risk-adjusted return basis, the infrastructure project outperformed the digital initiative by a 2:1 ratio."',
+        tip:'Sharpe Ratio é a versão financeira mais conhecida. In portfolio mgmt: allocate to highest risk-adjusted return, not simply highest expected return.' },
+      { id:'pt11', term:'north star metric', ph:'/nɔːθ stɑː ˈmetrɪk/', pt:'métrica estrela-guia',
+        def:'The single most important metric that best captures the core value a product or strategy delivers to its customers.',
+        ex:'"Revenue retention became our north star metric, reflecting long-term customer health far better than new sales volume."',
+        tip:'Popularizado por Amplitude e growth teams. Em strategy: alinha todos os times. North Star must be leading, not lagging. Clarifies prioritization.' },
+      { id:'pt12', term:'impact assessment', ph:'/ˈɪmpækt əˈsesmənt/', pt:'avaliação de impacto',
+        def:'A systematic analysis of the potential positive and negative consequences of a proposed action, decision, or project.',
+        ex:'"The impact assessment quantified $15M in displaced revenue from the proposed channel restructuring initiative."',
+        tip:'Types: business, environmental, social impact. Precede major decisions. Rigor in impact assessment = credibility with skeptical stakeholders.' },
+    ]
+  }
+};
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+const S = {
+  cat:null, idx:0, flipped:false, mode:'study',
+  qScore:0, qTotal:0, qAnswered:false,
+  prog:{}, streak:0, lastDate:null
+};
+
+function load(){
+  try{
+    const d = JSON.parse(localStorage.getItem('lp2')||'{}');
+    S.prog     = d.prog     || {};
+    S.streak   = d.streak   || 0;
+    S.lastDate = d.lastDate || null;
+  }catch(e){}
+  checkStreak();
+}
+
+function save(){
+  try{ localStorage.setItem('lp2', JSON.stringify({prog:S.prog, streak:S.streak, lastDate:S.lastDate})); }catch(e){}
+}
+
+function checkStreak(){
+  const today = new Date().toDateString();
+  const yest  = new Date(Date.now()-86400000).toDateString();
+  if(S.lastDate===today) return;
+  if(S.lastDate===yest){ S.streak++; }
+  else if(S.lastDate && S.lastDate!==today){ S.streak=0; }
+  S.lastDate = today;
+  save();
+}
+
+function markSeen(id){
+  if(!S.prog[id]) S.prog[id]={seen:true,conf:null,qc:0,qt:0};
+  S.prog[id].seen = true;
+  S.lastDate = new Date().toDateString();
+  save();
+}
+
+// ═══════════════════════════════════════════
+//  NAV
+// ═══════════════════════════════════════════
+function showView(v){
+  document.querySelectorAll('.view').forEach(el=>el.classList.remove('active'));
+  document.getElementById('view-'+v).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  if(v==='home'){ document.querySelectorAll('.nav-btn')[0].classList.add('active'); renderHome(); }
+  else if(v==='stats'){ document.querySelectorAll('.nav-btn')[1].classList.add('active'); renderStats(); }
+}
+
+function goHome(){ showView('home'); }
+
+function toast(msg, type=''){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast on '+(type||'');
+  clearTimeout(t._t);
+  t._t=setTimeout(()=>t.className='toast',2600);
+}
+
+// ═══════════════════════════════════════════
+//  HOME
+// ═══════════════════════════════════════════
+function renderHome(){
+  updateHdr();
+  const ps=Object.values(S.prog);
+  const studied  = ps.filter(p=>p.seen).length;
+  const mastered = ps.filter(p=>p.conf==='easy').length;
+  const qt = ps.reduce((a,p)=>a+(p.qt||0),0);
+  const qc = ps.reduce((a,p)=>a+(p.qc||0),0);
+  const acc = qt ? Math.round(qc/qt*100)+'%' : '—';
+  document.getElementById('ov-studied').textContent  = studied;
+  document.getElementById('ov-mastered').textContent = mastered;
+  document.getElementById('ov-streak').textContent   = S.streak;
+  document.getElementById('ov-acc').textContent      = acc;
+
+  const g=document.getElementById('cat-grid'); g.innerHTML='';
+  Object.entries(CATS).forEach(([k,cat])=>{
+    const total    = cat.cards.length;
+    const seenC    = cat.cards.filter(c=>S.prog[c.id]?.seen).length;
+    const masterC  = cat.cards.filter(c=>S.prog[c.id]?.conf==='easy').length;
+    const pct      = total ? Math.round(masterC/total*100) : 0;
+    const el=document.createElement('div');
+    el.className='cat-card';
+    el.style.setProperty('--cc',cat.color);
+    el.onclick=()=>openCat(k);
+    el.innerHTML=`
+      <div class="cc-top">
+        <div class="cc-icon">${cat.icon}</div>
+        <div class="cc-meta">
+          <div class="cc-count">${seenC}/${total} estudados</div>
+          <div class="cc-pct">${pct}%</div>
+        </div>
+      </div>
+      <div class="cc-name">${cat.lbl}</div>
+      <div class="cc-desc">${cat.desc}</div>
+      <div class="cc-bar"><div class="cc-bar-fill" style="width:${pct}%;background:${cat.color}"></div></div>
+    `;
+    g.appendChild(el);
+  });
+}
+
+function updateHdr(){
+  const m=Object.values(S.prog).filter(p=>p.conf==='easy').length;
+  document.getElementById('hdr-streak').textContent='🔥 '+S.streak;
+  document.getElementById('hdr-count').textContent=m+' dominadas';
+}
+
+// ═══════════════════════════════════════════
+//  STUDY
+// ═══════════════════════════════════════════
+function openCat(k){
+  S.cat=k; S.idx=0; S.flipped=false; S.qScore=0; S.qTotal=0;
+  const cat=CATS[k];
+  document.getElementById('sh-title').textContent=cat.lbl;
+  showView('study');
+  setMode('study');
+}
+
+function setMode(m){
+  S.mode=m; S.flipped=false;
+  document.getElementById('tab-study').classList.toggle('active',m==='study');
+  document.getElementById('tab-quiz' ).classList.toggle('active',m==='quiz');
+  document.getElementById('pane-study').style.display=m==='study'?'block':'none';
+  document.getElementById('pane-quiz' ).style.display=m==='quiz' ?'block':'none';
+  document.getElementById('sh-sub').textContent=m==='study'?'Modo estudo':'Modo quiz';
+  renderCard();
+}
+
+function renderCard(){
+  const cat=CATS[S.cat]; const cards=cat.cards; const card=cards[S.idx];
+  // dots
+  const de=document.getElementById('prog-dots'); de.innerHTML='';
+  const vis=Math.min(cards.length,14);
+  for(let i=0;i<vis;i++){
+    const d=document.createElement('div');
+    d.className='pdot'+(i===S.idx?' current':(S.prog[cards[i]?.id]?.seen?' done':''));
+    de.appendChild(d);
+  }
+  document.getElementById('sh-cnt').textContent=(S.idx+1)+'/'+cards.length;
+  if(S.mode==='study') renderStudy(card,cat);
+  else renderQuiz(card,cat,cards);
+  markSeen(card.id);
+}
+
+function renderStudy(card,cat){
+  const fc=document.getElementById('flashcard');
+  fc.classList.remove('flipped'); S.flipped=false;
+  document.getElementById('conf-row').style.display='none';
+  document.getElementById('fc-badge').textContent=cat.icon+' '+cat.lbl;
+  document.getElementById('fc-term').textContent=card.term;
+  document.getElementById('fc-phon').textContent=card.ph;
+  document.getElementById('bk-pt').textContent=card.pt;
+  document.getElementById('bk-def').textContent=card.def;
+  document.getElementById('bk-ex').textContent='"'+card.ex+'"';
+  document.getElementById('bk-tip').textContent=card.tip;
+}
+
+function flipCard(){
+  const fc=document.getElementById('flashcard');
+  S.flipped=!S.flipped;
+  fc.classList.toggle('flipped',S.flipped);
+  document.getElementById('conf-row').style.display=S.flipped?'flex':'none';
+}
+
+function rate(lv){
+  const card=CATS[S.cat].cards[S.idx];
+  if(!S.prog[card.id]) S.prog[card.id]={seen:true};
+  S.prog[card.id].conf=lv; save();
+  const msgs={easy:'✅ Dominado!',medium:'🤔 Continue praticando!',hard:'💪 Vai chegar lá!'};
+  toast(msgs[lv], lv==='easy'?'ok':'');
+  nextCard();
+}
+
+function renderQuiz(card,cat,cards){
+  document.getElementById('q-prompt').textContent=card.pt;
+  document.getElementById('q-ctx').textContent=card.def;
+  document.getElementById('q-score').textContent=S.qScore+' corretas de '+S.qTotal;
+  S.qAnswered=false;
+  const pool=Object.values(CATS).flatMap(c=>c.cards).filter(c=>c.id!==card.id);
+  const wrongs=pool.sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[card,...wrongs].sort(()=>Math.random()-0.5);
+  const oe=document.getElementById('q-opts'); oe.innerHTML='';
+  ['A','B','C','D'].forEach((lt,i)=>{
+    if(!opts[i]) return;
+    const b=document.createElement('button');
+    b.className='q-opt';
+    b.innerHTML=`<span class="opt-letter">${lt}</span><span class="opt-term">${opts[i].term}</span>`;
+    b.onclick=()=>answerQ(b,opts[i].id===card.id,opts,card);
+    oe.appendChild(b);
+  });
+}
+
+function answerQ(btn,correct,opts,card){
+  if(S.qAnswered)return; S.qAnswered=true; S.qTotal++;
+  if(!S.prog[card.id]) S.prog[card.id]={seen:true,qc:0,qt:0};
+  S.prog[card.id].qt=(S.prog[card.id].qt||0)+1;
+  if(correct){
+    btn.classList.add('correct'); S.qScore++;
+    S.prog[card.id].qc=(S.prog[card.id].qc||0)+1;
+    toast('✅ Correto!','ok');
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.q-opt').forEach(b=>{
+      if(b.querySelector('.opt-term')?.textContent===card.term) b.classList.add('correct');
+    });
+    toast('❌ Era: '+card.term,'err');
+  }
+  document.querySelectorAll('.q-opt').forEach(b=>b.disabled=true);
+  document.getElementById('q-score').textContent=S.qScore+' corretas de '+S.qTotal;
+  save(); setTimeout(()=>nextCard(),1900);
+}
+
+function prevCard(){
+  const cards=CATS[S.cat].cards;
+  S.idx=(S.idx-1+cards.length)%cards.length;
+  renderCard();
+}
+function nextCard(){
+  const cards=CATS[S.cat].cards;
+  S.idx=(S.idx+1)%cards.length;
+  renderCard();
+}
+
+// ═══════════════════════════════════════════
+//  PRONUNCIATION — 3-phase system
+//  Phase 1: Amazon Polly (natural speed)
+//  Phase 2: Spell letter-by-letter (Polly)
+//  Phase 3: Amazon Polly (slow — 0.62x)
+// ═══════════════════════════════════════════
+
+const TTS_VOICES = [
+  { id:'Matthew', flag:'🇺🇸', name:'Matthew', meta:'US · Masculino', dot:'m', lang:'en-US' },
+  { id:'Joanna',  flag:'🇺🇸', name:'Joanna',  meta:'US · Feminino',  dot:'f', lang:'en-US' },
+  { id:'Ruth',    flag:'🇺🇸', name:'Ruth',    meta:'US · Feminino',  dot:'f', lang:'en-US' },
+  { id:'Brian',   flag:'🇬🇧', name:'Brian',   meta:'UK · Masculino', dot:'m', lang:'en-GB' },
+  { id:'Amy',     flag:'🇬🇧', name:'Amy',     meta:'UK · Feminino',  dot:'f', lang:'en-GB' },
+  { id:'Emma',    flag:'🇬🇧', name:'Emma',    meta:'UK · Feminino',  dot:'f', lang:'en-GB' },
+];
+let currentVoice = TTS_VOICES[0];
+let _audioEl = null;
+let _speaking = false;
+
+// Build voice panel cards
+function buildVoicePanel(){
+  const grid = document.getElementById('vp-grid');
+  if(grid.children.length) return;
+  TTS_VOICES.forEach(v=>{
+    const card = document.createElement('div');
+    card.className = 'voice-card' + (v.id===currentVoice.id?' active':'');
+    card.id = 'vc-'+v.id;
+    card.innerHTML = `
+      <span class="vc-flag">${v.flag}</span>
+      <div class="vc-info">
+        <div class="vc-name">${v.name}</div>
+        <div class="vc-meta"><span class="vc-dot ${v.dot}"></span>${v.meta}</div>
+      </div>
+      <span class="vc-check">✓</span>
+    `;
+    card.onclick = (e)=>{ e.stopPropagation(); selectVoice(v); };
+    grid.appendChild(card);
+  });
+}
+
+function selectVoice(v){
+  currentVoice = v;
+  document.getElementById('vp-flag').textContent = v.flag;
+  document.getElementById('vp-name').textContent = v.name;
+  document.querySelectorAll('.voice-card').forEach(c=>c.classList.remove('active'));
+  const vc = document.getElementById('vc-'+v.id);
+  if(vc) vc.classList.add('active');
+  closeVoicePanel();
+}
+
+function toggleVoicePanel(e){
+  e.stopPropagation();
+  buildVoicePanel();
+  const panel = document.getElementById('voice-panel');
+  const btn   = document.getElementById('btn-voice-pick');
+  const isOpen = panel.classList.contains('open');
+  if(isOpen){ closeVoicePanel(); }
+  else { panel.classList.add('open'); btn.classList.add('open'); }
+}
+
+function closeVoicePanel(){
+  document.getElementById('voice-panel')?.classList.remove('open');
+  document.getElementById('btn-voice-pick')?.classList.remove('open');
+}
+
+document.addEventListener('click', closeVoicePanel);
+
+// ─── TTS via StreamElements (Amazon Polly) ───
+function pollyAudio(text, rate=1.0){
+  return new Promise((resolve, reject)=>{
+    const url = `https://api.streamelements.com/kappa/v2/speech?voice=${currentVoice.id}&text=${encodeURIComponent(text)}`;
+    const a = new Audio(url);
+    _audioEl = a;
+    a.playbackRate = rate;
+    a.onended  = ()=>{ _audioEl=null; resolve(); };
+    a.onerror  = ()=>{ _audioEl=null; reject(); };
+    a.play().catch(reject);
+  });
+}
+
+// ─── Spell via Web Speech (letter by letter with pauses) ───
+function spellOutWSA(term, lang){
+  return new Promise(resolve=>{
+    if(!window.speechSynthesis){ resolve(); return; }
+    const letters = term.replace(/[^a-zA-Z]/g,'').toUpperCase().split('');
+    const voices  = speechSynthesis.getVoices();
+    const wv = voices.find(v=>v.lang===lang&&v.localService)
+            || voices.find(v=>v.lang.startsWith(lang.slice(0,2))&&v.localService)
+            || voices.find(v=>v.lang.startsWith('en'));
+    let i = 0;
+    function next(){
+      if(!_speaking){ resolve(); return; }
+      if(i>=letters.length){ setTimeout(resolve,150); return; }
+      const utt = new SpeechSynthesisUtterance(letters[i]);
+      utt.lang = lang; utt.rate = 0.75; utt.pitch = 1.0;
+      if(wv) utt.voice = wv;
+      utt.onend  = ()=>{ i++; setTimeout(next, 180); };
+      utt.onerror= ()=>{ i++; setTimeout(next, 100); };
+      speechSynthesis.speak(utt);
+    }
+    next();
+  });
+}
+
+// ─── Phase indicator ───
+function setPhase(p){ // 0=none 1 2 3
+  const strip = document.getElementById('phase-strip');
+  if(p===0){ strip.classList.remove('visible'); return; }
+  strip.classList.add('visible');
+  [1,2,3].forEach(n=>{
+    const el = document.getElementById('ph'+n);
+    el.classList.toggle('active', n===p);
+    el.classList.toggle('done',   n<p);
+  });
+}
+
+function setTalking(on){
+  document.getElementById('btn-speak').classList.toggle('talking',on);
+  document.getElementById('speak-label').textContent = on ? 'Ouvindo…' : 'Pronunciar';
+}
+
+// ─── Main pronounce function ───
+async function pronounce(e){
+  e.stopPropagation();
+  // If already speaking — stop
+  if(_speaking){
+    _speaking = false;
+    if(_audioEl){ _audioEl.pause(); _audioEl=null; }
+    if(window.speechSynthesis) speechSynthesis.cancel();
+    setTalking(false); setPhase(0);
+    return;
+  }
+
+  const card = CATS[S.cat].cards[S.idx];
+  _speaking = true;
+  setTalking(true);
+
+  try {
+    // ── Phase 1: Natural pronunciation ──
+    setPhase(1);
+    try { await pollyAudio(card.term, 1.0); }
+    catch { // Polly failed → Web Speech fallback for phase 1
+      if(window.speechSynthesis){
+        await new Promise(res=>{
+          const utt = new SpeechSynthesisUtterance(card.term);
+          utt.lang = currentVoice.lang; utt.rate = 0.9;
+          const v = speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'));
+          if(v) utt.voice=v;
+          utt.onend=utt.onerror=res;
+          speechSynthesis.speak(utt);
+        });
+      }
+    }
+    if(!_speaking){ cleanup(); return; }
+    await pause(480);
+
+    // ── Phase 2: Spell it out ──
+    setPhase(2);
+    // Try Polly first: "M... I... L... E... S... T... O... N... E..."
+    const letters = card.term.replace(/[^a-zA-Z]/g,'').toUpperCase().split('').join(' ');
+    let spelledOk = false;
+    try {
+      await pollyAudio(letters, 0.78);
+      spelledOk = true;
+    } catch {}
+    // If Polly spelling failed, use Web Speech letter by letter
+    if(!spelledOk && _speaking){
+      await spellOutWSA(card.term, currentVoice.lang);
+    }
+    if(!_speaking){ cleanup(); return; }
+    await pause(580);
+
+    // ── Phase 3: Slow repetition ──
+    setPhase(3);
+    try { await pollyAudio(card.term, 0.62); }
+    catch {
+      if(window.speechSynthesis){
+        await new Promise(res=>{
+          const utt = new SpeechSynthesisUtterance(card.term);
+          utt.lang = currentVoice.lang; utt.rate = 0.65;
+          const v = speechSynthesis.getVoices().find(v=>v.lang.startsWith('en'));
+          if(v) utt.voice=v;
+          utt.onend=utt.onerror=res;
+          speechSynthesis.speak(utt);
+        });
+      }
+    }
+  } catch(err){ /* ignore */ }
+
+  cleanup();
+}
+
+function cleanup(){
+  _speaking = false; _audioEl = null;
+  setTalking(false);
+  setTimeout(()=>setPhase(0), 900);
+}
+
+function pause(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+// ═══════════════════════════════════════════
+//  STATS
+// ═══════════════════════════════════════════
+function renderStats(){
+  const ps=Object.values(S.prog);
+  const studied  = ps.filter(p=>p.seen).length;
+  const mastered = ps.filter(p=>p.conf==='easy').length;
+  const qt = ps.reduce((a,p)=>a+(p.qt||0),0);
+  const qc = ps.reduce((a,p)=>a+(p.qc||0),0);
+  const acc = qt ? Math.round(qc/qt*100)+'%' : '—';
+  document.getElementById('st-studied').textContent  = studied;
+  document.getElementById('st-mastered').textContent = mastered;
+  document.getElementById('st-acc').textContent      = acc;
+  document.getElementById('st-streak').textContent   = S.streak;
+
+  const mr=document.getElementById('mastery-rows'); mr.innerHTML='';
+  Object.entries(CATS).forEach(([k,cat])=>{
+    const total  = cat.cards.length;
+    const master = cat.cards.filter(c=>S.prog[c.id]?.conf==='easy').length;
+    const pct    = total ? Math.round(master/total*100) : 0;
+    mr.innerHTML+=`
+      <div class="m-row">
+        <div class="m-cat"><span>${cat.icon}</span>${cat.pt}</div>
+        <div class="m-bar-bg"><div class="m-bar" style="width:${pct}%;background:${cat.color}"></div></div>
+        <div class="m-pct" style="color:${cat.color}">${pct}%</div>
+      </div>
+    `;
+  });
+}
+
+// ═══════════════════════════════════════════
+//  KEYBOARD
+// ═══════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  const v=document.querySelector('.view.active');
+  if(!v||v.id!=='view-study') return;
+  if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+  switch(e.key){
+    case 'ArrowLeft' : prevCard(); break;
+    case 'ArrowRight': nextCard(); break;
+    case ' ':
+      e.preventDefault();
+      if(S.mode==='study') flipCard();
+      break;
+    case 'p': case 'P':
+      if(S.mode==='study') pronounce({stopPropagation:()=>{}});
+      break;
+    case '1': if(S.flipped) rate('hard');   break;
+    case '2': if(S.flipped) rate('medium'); break;
+    case '3': if(S.flipped) rate('easy');   break;
+  }
+});
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+load();
+renderHome();
+if(window.speechSynthesis){
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+}
+// Build voice panel eagerly so first interaction is instant
+setTimeout(buildVoicePanel, 800);
+</script>
+</body>
+</html>
